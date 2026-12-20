@@ -98,6 +98,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = RUdPVlMvRUdPVlMvVm90aW5nU3lzdGVtL1ZpZXdzL1NoYXJlZC9FcnJvci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[/All_code/all code/EGOVS/EGOVS/EGOVS/VotingSystem/EGOVS/EGOVS/VotingSystem/Views/Shared/_ChatbotWidget.cshtml]
+build_metadata.AdditionalFiles.TargetPath = RUdPVlMvRUdPVlMvVm90aW5nU3lzdGVtL1ZpZXdzL1NoYXJlZC9fQ2hhdGJvdFdpZGdldC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [/All_code/all code/EGOVS/EGOVS/EGOVS/VotingSystem/EGOVS/EGOVS/VotingSystem/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = RUdPVlMvRUdPVlMvVm90aW5nU3lzdGVtL1ZpZXdzL1NoYXJlZC9fVmFsaWRhdGlvblNjcmlwdHNQYXJ0aWFsLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
@@ -252,6 +256,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [/All_code/all code/EGOVS/EGOVS/EGOVS/VotingSystem/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL0Vycm9yLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/All_code/all code/EGOVS/EGOVS/EGOVS/VotingSystem/Views/Shared/_ChatbotWidget.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19DaGF0Ym90V2lkZ2V0LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [/All_code/all code/EGOVS/EGOVS/EGOVS/VotingSystem/Views/Shared/_ValidationScriptsPartial.cshtml]

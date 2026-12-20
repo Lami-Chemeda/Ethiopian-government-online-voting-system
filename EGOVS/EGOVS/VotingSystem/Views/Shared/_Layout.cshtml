@@ -96,12 +96,85 @@
             &copy; @DateTime.Now.Year - Ethiopian Government Online Voting System (EGOVS) | Developed by <strong>Lami Chemeda</strong> — Full-Stack Developer &amp; ERP Developer in <strong>OTech Engineering Company (OTech Technology Company)</strong>
         </div>
     </footer>
+
+    <style>
+        .egovs-chat-launcher { position: fixed; right: 22px; bottom: 22px; z-index: 1100; border: 0; border-radius: 28px; padding: 13px 19px; color: #fff; background: #173b63; box-shadow: 0 5px 18px #0003; font-weight: 700; }
+        .egovs-chat-panel { position: fixed; right: 22px; bottom: 82px; z-index: 1100; width: min(360px, calc(100vw - 28px)); height: min(490px, calc(100vh - 120px)); background: #fff; border-radius: 14px; box-shadow: 0 8px 30px #0004; display: none; overflow: hidden; border: 1px solid #d9e1e8; }
+        .egovs-chat-panel.open { display: flex; flex-direction: column; }
+        .egovs-chat-head { background: #173b63; color: white; padding: 13px 15px; display: flex; justify-content: space-between; align-items: center; }
+        .egovs-chat-head button { border: 0; background: transparent; color: white; font-size: 23px; line-height: 1; }
+        .egovs-chat-messages { flex: 1; overflow-y: auto; padding: 12px; background: #f5f7fa; }
+        .egovs-chat-message { max-width: 90%; padding: 9px 11px; margin: 0 0 9px; border-radius: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .93rem; }
+        .egovs-chat-message.bot { background: white; border: 1px solid #e1e6eb; }
+        .egovs-chat-message.user { background: #dceafa; margin-left: auto; }
+        .egovs-chat-form { padding: 10px; border-top: 1px solid #e1e6eb; display: flex; gap: 8px; }
+        .egovs-chat-form input { min-width: 0; flex: 1; }
+        .egovs-chat-note { font-size: .75rem; color: #5d6873; padding: 0 12px 9px; }
+        @@media (max-width: 480px) { .egovs-chat-launcher { right: 14px; bottom: 14px; } .egovs-chat-panel { right: 14px; bottom: 72px; } }
+    </style>
+    <button type="button" class="egovs-chat-launcher" id="egovsChatToggle" aria-expanded="false" aria-controls="egovsChatPanel">💬 EGOVS Help</button>
+    <section class="egovs-chat-panel" id="egovsChatPanel" aria-label="EGOVS help chatbot" aria-hidden="true">
+        <div class="egovs-chat-head"><strong>EGOVS Help Assistant</strong><button type="button" id="egovsChatClose" aria-label="Close chat">×</button></div>
+        <div class="egovs-chat-messages" id="egovsChatMessages" role="log" aria-live="polite">
+            <div class="egovs-chat-message bot">Hello! I can help with registration, login, visual login, voting, election timing, results, and support. What would you like to know?</div>
+        </div>
+        <div class="egovs-chat-note">Please don’t enter your password or full National ID.</div>
+        <form class="egovs-chat-form" id="egovsChatForm">
+            <input class="form-control" id="egovsChatInput" maxlength="500" autocomplete="off" aria-label="Your question" placeholder="Type your question…" required />
+            <button class="btn btn-primary" type="submit">Send</button>
+        </form>
+    </section>
     
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     
     <script>
+        (() => {
+            const panel = document.getElementById('egovsChatPanel');
+            const toggle = document.getElementById('egovsChatToggle');
+            const messages = document.getElementById('egovsChatMessages');
+            const input = document.getElementById('egovsChatInput');
+            const addMessage = (text, kind) => {
+                const item = document.createElement('div');
+                item.className = `egovs-chat-message ${kind}`;
+                item.textContent = text;
+                messages.appendChild(item);
+                messages.scrollTop = messages.scrollHeight;
+            };
+            const setOpen = open => {
+                panel.classList.toggle('open', open);
+                panel.setAttribute('aria-hidden', String(!open));
+                toggle.setAttribute('aria-expanded', String(open));
+                if (open) input.focus();
+            };
+            toggle.addEventListener('click', () => setOpen(!panel.classList.contains('open')));
+            document.getElementById('egovsChatClose').addEventListener('click', () => setOpen(false));
+            document.getElementById('egovsChatForm').addEventListener('submit', async event => {
+                event.preventDefault();
+                const message = input.value.trim();
+                if (!message) return;
+                addMessage(message, 'user');
+                input.value = '';
+                const submit = event.currentTarget.querySelector('button[type="submit"]');
+                submit.disabled = true;
+                try {
+                    const response = await fetch('/api/chatbot/ask', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ message })
+                    });
+                    const result = await response.json();
+                    addMessage(result.answer || 'I couldn’t answer that just now. Please use the Contact page for help.', 'bot');
+                } catch {
+                    addMessage('I can’t reach the help service right now. Please use the Contact page for help.', 'bot');
+                } finally {
+                    submit.disabled = false;
+                    input.focus();
+                }
+            });
+        })();
+
         (function() {
             history.pushState(null, null, location.href);
             

@@ -1,0 +1,75 @@
+<style>
+    .egovs-chat-toggle { position: fixed; right: 22px; bottom: 22px; z-index: 1200; border: 0; border-radius: 26px; padding: 13px 18px; color: #fff; background: #173b63; box-shadow: 0 4px 16px #0004; font-weight: 700; cursor: pointer; }
+    .egovs-chat-panel { display: none; position: fixed; right: 22px; bottom: 80px; z-index: 1200; width: min(360px, calc(100vw - 28px)); height: min(470px, calc(100vh - 110px)); background: #fff; border: 1px solid #d9e1e8; border-radius: 14px; box-shadow: 0 8px 28px #0004; overflow: hidden; text-align: left; color: #17212b; font: 15px/1.45 'Segoe UI', sans-serif; }
+    .egovs-chat-panel.open { display: flex; flex-direction: column; }
+    .egovs-chat-head { background: #173b63; color: #fff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+    .egovs-chat-head button { border: 0; background: transparent; color: #fff; font-size: 23px; cursor: pointer; }
+    .egovs-chat-messages { flex: 1; overflow-y: auto; background: #f5f7fa; padding: 11px; }
+    .egovs-chat-message { max-width: 90%; white-space: pre-wrap; overflow-wrap: anywhere; padding: 9px 11px; margin-bottom: 9px; border-radius: 12px; font-size: 14px; }
+    .egovs-chat-message.bot { background: #fff; border: 1px solid #e1e6eb; }
+    .egovs-chat-message.user { background: #dceafa; margin-left: auto; }
+    .egovs-chat-form { display: flex; gap: 7px; padding: 9px; }
+    .egovs-chat-form input { flex: 1; min-width: 0; padding: 9px; border: 1px solid #ccd4dd; border-radius: 7px; }
+    .egovs-chat-form button { background: #173b63; color: #fff; border: 0; border-radius: 7px; padding: 0 12px; cursor: pointer; }
+    .egovs-chat-note { color: #586575; font-size: 12px; padding: 0 11px 8px; }
+    @@media (max-width: 600px) { .egovs-chat-toggle { right: 14px; bottom: 14px; } .egovs-chat-panel { right: 14px; bottom: 70px; } }
+</style>
+<button type="button" class="egovs-chat-toggle" id="egovsChatToggle" aria-expanded="false" aria-controls="egovsChatPanel">💬 EGOVS AI Help</button>
+<section class="egovs-chat-panel" id="egovsChatPanel" aria-label="EGOVS AI help chatbot" aria-hidden="true">
+    <div class="egovs-chat-head"><strong>EGOVS AI Help Assistant</strong><button type="button" id="egovsChatClose" aria-label="Close chat">×</button></div>
+    <div class="egovs-chat-messages" id="egovsChatMessages" role="log" aria-live="polite">
+        <div class="egovs-chat-message bot">Hello! Ask me about EGOVS, its features, registration, login, voting, election timing, or results.</div>
+    </div>
+    <div class="egovs-chat-note">Please don’t enter your password, National ID, or phone number.</div>
+    <form class="egovs-chat-form" id="egovsChatForm">
+        <input id="egovsChatInput" maxlength="500" autocomplete="off" aria-label="Your question" placeholder="Type your question…" required />
+        <button type="submit">Send</button>
+    </form>
+</section>
+<script>
+    (() => {
+        const panel = document.getElementById('egovsChatPanel');
+        const toggle = document.getElementById('egovsChatToggle');
+        const input = document.getElementById('egovsChatInput');
+        const messages = document.getElementById('egovsChatMessages');
+        const addMessage = (text, kind) => {
+            const item = document.createElement('div');
+            item.className = `egovs-chat-message ${kind}`;
+            item.textContent = text;
+            messages.appendChild(item);
+            messages.scrollTop = messages.scrollHeight;
+        };
+        const setOpen = open => {
+            panel.classList.toggle('open', open);
+            panel.setAttribute('aria-hidden', String(!open));
+            toggle.setAttribute('aria-expanded', String(open));
+            if (open) input.focus();
+        };
+        toggle.addEventListener('click', () => setOpen(!panel.classList.contains('open')));
+        document.getElementById('egovsChatClose').addEventListener('click', () => setOpen(false));
+        document.getElementById('egovsChatForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const message = input.value.trim();
+            if (!message) return;
+            addMessage(message, 'user');
+            input.value = '';
+            const button = event.currentTarget.querySelector('button');
+            button.disabled = true;
+            try {
+                const response = await fetch('/api/chatbot/ask', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message })
+                });
+                let result = {};
+                try { result = await response.json(); } catch { }
+                addMessage(result.answer || 'I don’t have a confirmed answer. Please use the Contact page.', 'bot');
+            } catch {
+                addMessage('The AI assistant is temporarily unavailable. Please use the Contact page.', 'bot');
+            } finally {
+                button.disabled = false;
+                input.focus();
+            }
+        });
+    })();
+</script>

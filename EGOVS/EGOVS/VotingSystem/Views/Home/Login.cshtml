@@ -817,5 +817,69 @@
             messageContainer.appendChild(alertDiv);
         });
     </script>
+    <style>
+        .login-chat-button { position: fixed; right: 20px; bottom: 20px; z-index: 1200; border: 0; border-radius: 25px; padding: 12px 17px; color: #fff; background: #173b63; box-shadow: 0 4px 15px #0004; font-weight: 700; cursor: pointer; }
+        .login-chat-panel { display: none; position: fixed; right: 20px; bottom: 76px; z-index: 1200; width: min(350px, calc(100vw - 28px)); height: min(450px, calc(100vh - 110px)); background: #fff; border: 1px solid #d9e1e8; border-radius: 14px; box-shadow: 0 8px 28px #0004; overflow: hidden; text-align: left; }
+        .login-chat-panel.open { display: flex; flex-direction: column; }
+        .login-chat-head { background: #173b63; color: #fff; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; }
+        .login-chat-head button { border: 0; background: transparent; color: #fff; font-size: 23px; cursor: pointer; }
+        .login-chat-messages { flex: 1; overflow-y: auto; background: #f5f7fa; padding: 11px; }
+        .login-chat-message { max-width: 90%; white-space: pre-wrap; overflow-wrap: anywhere; padding: 9px 11px; margin-bottom: 9px; border-radius: 12px; font-size: 14px; line-height: 1.4; }
+        .login-chat-message.bot { background: white; border: 1px solid #e1e6eb; }
+        .login-chat-message.user { background: #dceafa; margin-left: auto; }
+        .login-chat-form { display: flex; gap: 7px; padding: 9px; }
+        .login-chat-form input { flex: 1; min-width: 0; padding: 9px; border: 1px solid #ccd4dd; border-radius: 7px; }
+        .login-chat-form button { background: #173b63; color: white; border: 0; border-radius: 7px; padding: 0 12px; cursor: pointer; }
+        .login-chat-note { font-size: 12px; color: #586575; padding: 0 11px 8px; }
+    </style>
+    <button type="button" class="login-chat-button" id="loginChatToggle" aria-expanded="false" aria-controls="loginChatPanel">💬 EGOVS Help</button>
+    <section class="login-chat-panel" id="loginChatPanel" aria-label="EGOVS help chatbot" aria-hidden="true">
+        <div class="login-chat-head"><strong>EGOVS Help Assistant</strong><button type="button" id="loginChatClose" aria-label="Close chat">×</button></div>
+        <div class="login-chat-messages" id="loginChatMessages" role="log" aria-live="polite"><div class="login-chat-message bot">Hello! Ask me about registration, login, visual login, voting, election timing, results, or support.</div></div>
+        <div class="login-chat-note">Please don’t enter your password or full National ID.</div>
+        <form class="login-chat-form" id="loginChatForm"><input id="loginChatInput" maxlength="500" autocomplete="off" aria-label="Your question" placeholder="Type your question…" required /><button type="submit">Send</button></form>
+    </section>
+    <script>
+        (() => {
+            const panel = document.getElementById('loginChatPanel');
+            const toggle = document.getElementById('loginChatToggle');
+            const input = document.getElementById('loginChatInput');
+            const messages = document.getElementById('loginChatMessages');
+            const addMessage = (text, kind) => {
+                const item = document.createElement('div');
+                item.className = `login-chat-message ${kind}`;
+                item.textContent = text;
+                messages.appendChild(item);
+                messages.scrollTop = messages.scrollHeight;
+            };
+            const setOpen = open => {
+                panel.classList.toggle('open', open);
+                panel.setAttribute('aria-hidden', String(!open));
+                toggle.setAttribute('aria-expanded', String(open));
+                if (open) input.focus();
+            };
+            toggle.addEventListener('click', () => setOpen(!panel.classList.contains('open')));
+            document.getElementById('loginChatClose').addEventListener('click', () => setOpen(false));
+            document.getElementById('loginChatForm').addEventListener('submit', async event => {
+                event.preventDefault();
+                const message = input.value.trim();
+                if (!message) return;
+                addMessage(message, 'user');
+                input.value = '';
+                const button = event.currentTarget.querySelector('button');
+                button.disabled = true;
+                try {
+                    const response = await fetch('/api/chatbot/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message }) });
+                    const result = await response.json();
+                    addMessage(result.answer || 'Please use the Contact page for help.', 'bot');
+                } catch {
+                    addMessage('The help service is unavailable right now. Please use the Contact page.', 'bot');
+                } finally {
+                    button.disabled = false;
+                    input.focus();
+                }
+            });
+        })();
+    </script>
 </body>
 </html>

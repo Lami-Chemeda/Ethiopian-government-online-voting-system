@@ -34,12 +34,34 @@ data unless authorized and protected by appropriate legal and security controls.
    - `Seo__PublicBaseUrl`: the public HTTPS origin, for example
      `https://your-service.onrender.com` (no trailing slash).
    - `Seo__Author`: the developer's preferred public name.
+   - `OPENAI_API_KEY`: an OpenAI API key configured as a secret. The EGOVS AI
+     help chatbot needs this server-side key to answer questions. Never add the
+     key to source code, `appsettings*.json`, browser JavaScript, or a public
+     repository. The chatbot uses the Responses API and defaults to model
+     `gpt-6.3-astra`; optionally set `OPENAI_MODEL` to another model available
+     to your API project.
    - Other required integration keys as individual secret environment variables.
 
 5. Deploy and inspect both build and runtime logs. The app deliberately exits
    with a clear error if `ConnectionStrings__DefaultConnection` is missing.
 6. Check `/`, `/robots.txt`, and `/sitemap.xml`; then test login, registration,
    database access, and OCR with non-sensitive test data.
+
+## Test the AI help chatbot locally
+
+From the directory containing `VotingSystem.csproj`, save the API key in .NET
+User Secrets (replace the placeholder locally; do not commit or share it):
+
+```bash
+dotnet user-secrets set "OpenAI:ApiKey" "YOUR_OPENAI_API_KEY" --project VotingSystem.csproj
+dotnet run --project VotingSystem.csproj
+```
+
+The application reads this local secret in Development. After it starts, open
+the local login page and send a general EGOVS question. If the provider rejects
+the request, the chatbot gives a safe error category; unexpected Development
+errors include a short diagnostic. Never paste the key into chat, screenshots,
+source files, or terminal output.
 
 If the Git repository contains the project inside nested folders, set Render's
 Root Directory to the folder containing this `Dockerfile` and
