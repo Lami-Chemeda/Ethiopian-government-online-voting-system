@@ -37,6 +37,9 @@
         }
         
         .ethiopian-brand-container {
+            display: flex;
+            align-items: center;
+            max-width: 100%;
             filter: drop-shadow(0px 4px 8px rgba(0,0,0,0.4));
             transition: transform 0.3s ease;
         }
@@ -46,18 +49,60 @@
         }
 
         .ethiopian-brand-text {
+            position: relative;
             font-weight: 900;
-            font-size: 2.1rem; /* Increased by 30% */
-            /* Ethiopian Flag Colors Gradient */
-            background: linear-gradient(90deg, #00b140 0%, #00b140 30%, #FCDD09 45%, #FCDD09 55%, #EF3340 70%, #EF3340 100%);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            font-size: clamp(1.05rem, 2.4vw, 1.85rem);
+            line-height: 1.2;
+            background: linear-gradient(100deg, #16c66a 0%, #9bdc28 35%, #ffe04b 52%, #ff9d36 73%, #ff465b 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
-            letter-spacing: 1.5px;
+            letter-spacing: clamp(.3px, .12vw, 1.2px);
             text-transform: uppercase;
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
             margin: 0;
             text-decoration: none;
+        }
+
+        .ethiopian-brand-text::before {
+            content: "";
+            display: inline-block;
+            flex: 0 0 34px;
+            width: 34px;
+            height: 34px;
+            border: 2px solid rgba(255,255,255,.95);
+            border-radius: 50%;
+            background: linear-gradient(to bottom, #078930 0 33.333%, #FCDD09 33.333% 66.666%, #DA121A 66.666% 100%);
+            box-shadow: 0 2px 9px rgba(0,0,0,.3), inset 0 0 0 1px rgba(255,255,255,.18);
+        }
+
+        .ethiopian-brand-text::after {
+            content: "★";
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            width: 18px;
+            height: 18px;
+            transform: translateY(-50%);
+            display: grid;
+            place-items: center;
+            border-radius: 50%;
+            color: #FCDD09;
+            -webkit-text-fill-color: #FCDD09;
+            background: conic-gradient(from -18deg, #FCDD09 0 3deg, #0F47AF 3deg 36deg, #FCDD09 36deg 39deg, #0F47AF 39deg 72deg, #FCDD09 72deg 75deg, #0F47AF 75deg 108deg, #FCDD09 108deg 111deg, #0F47AF 111deg 144deg, #FCDD09 144deg 147deg, #0F47AF 147deg 180deg, #FCDD09 180deg 183deg, #0F47AF 183deg 216deg, #FCDD09 216deg 219deg, #0F47AF 219deg 252deg, #FCDD09 252deg 255deg, #0F47AF 255deg 288deg, #FCDD09 288deg 291deg, #0F47AF 291deg 324deg, #FCDD09 324deg 327deg, #0F47AF 327deg 360deg);
+            font-size: 10px;
+            line-height: 1;
+            box-shadow: 0 0 0 1px rgba(255,255,255,.7);
+        }
+
+        @@media (max-width: 575.98px) {
+            .main-navbar { padding: 9px 0; }
+            .ethiopian-brand-text { gap: 8px; font-size: 1rem; letter-spacing: .2px; }
+            .ethiopian-brand-text::before { flex-basis: 28px; width: 28px; height: 28px; }
+            .ethiopian-brand-text::after { left: 8px; width: 16px; height: 16px; font-size: 9px; }
         }
         
         .navbar-brand:hover {

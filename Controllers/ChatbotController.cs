@@ -15,20 +15,17 @@ public sealed class ChatbotController : ControllerBase
     private readonly AppDbContext _context;
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
-    private readonly IWebHostEnvironment _environment;
     private readonly ILogger<ChatbotController> _logger;
 
     public ChatbotController(
         AppDbContext context,
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
-        IWebHostEnvironment environment,
         ILogger<ChatbotController> logger)
     {
         _context = context;
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
-        _environment = environment;
         _logger = logger;
     }
 
@@ -63,10 +60,7 @@ public sealed class ChatbotController : ControllerBase
         if (string.IsNullOrWhiteSpace(apiKey))
         {
             _logger.LogWarning("AI chatbot request received, but OPENAI_API_KEY is not configured.");
-            return Ok(new
-            {
-                answer = "The AI assistant is not configured yet. The system administrator needs to add the OPENAI_API_KEY secret to the server environment. Until then, please use the About page or Contact page for help."
-            });
+            return Ok(new { answer = UnknownAnswer });
         }
 
         try
@@ -97,17 +91,14 @@ public sealed class ChatbotController : ControllerBase
                     (int)response.StatusCode,
                     diagnostic.Code ?? "none",
                     response.Headers.TryGetValues("x-request-id", out var requestIds) ? requestIds.FirstOrDefault() : "none");
-                return StatusCode(StatusCodes.Status503ServiceUnavailable, new
-                {
-                    answer = diagnostic.UserMessage
-                });
+                return Ok(new { answer = UnknownAnswer });
             }
 
             var answer = ExtractOutputText(responseBody);
             if (string.IsNullOrWhiteSpace(answer))
             {
                 _logger.LogWarning("OpenAI chatbot response did not contain output text.");
-                return Ok(new { answer = "I don’t have a confirmed answer for that. Please use the Contact page for help." });
+                return Ok(new { answer = UnknownAnswer });
             }
 
             return Ok(new { answer = answer.Trim() });
@@ -115,36 +106,21 @@ public sealed class ChatbotController : ControllerBase
         catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested)
         {
             _logger.LogWarning("OpenAI chatbot request timed out.");
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
-            {
-                answer = "The AI assistant took too long to respond. Please try again or use the Contact page."
-            });
+            return Ok(new { answer = UnknownAnswer });
         }
         catch (HttpRequestException ex)
         {
             _logger.LogError(ex, "Could not connect to the OpenAI API from the EGOVS server.");
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
-            {
-                answer = "EGOVS could not connect to the AI service. Check this computer’s internet connection, then try again."
-            });
+            return Ok(new { answer = UnknownAnswer });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unexpected error while handling an AI chatbot request.");
-            var answer = "The AI assistant is temporarily unavailable. Please try again or use the Contact page.";
-            if (_environment.IsDevelopment())
-            {
-                var diagnostic = ex.GetType().Name + ": " + ex.Message;
-                if (!string.IsNullOrEmpty(apiKey))
-                    diagnostic = diagnostic.Replace(apiKey, "[API key hidden]", StringComparison.Ordinal);
-                answer += " Development diagnostic: " + diagnostic[..Math.Min(diagnostic.Length, 240)];
-            }
-            return StatusCode(StatusCodes.Status503ServiceUnavailable, new
-            {
-                answer
-            });
+            return Ok(new { answer = UnknownAnswer });
         }
     }
+
+    private const string UnknownAnswer = "Sorry, I don’t have confirmed information about that. I can help with EGOVS registration, login and password recovery, visual login, candidates, voting, election timing, published results, and support. Please ask me about one of these topics.";
 
     private async Task<string?> TryGetKnownAnswerAsync(string question, CancellationToken cancellationToken)
     {

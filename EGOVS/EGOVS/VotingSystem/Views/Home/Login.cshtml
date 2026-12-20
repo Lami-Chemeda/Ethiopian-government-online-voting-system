@@ -873,7 +873,7 @@
                     const result = await response.json();
                     addMessage(result.answer || 'Please use the Contact page for help.', 'bot');
                 } catch {
-                    addMessage('The help service is unavailable right now. Please use the Contact page.', 'bot');
+                    addMessage('Sorry, I don’t have a confirmed answer right now. I can help with EGOVS registration, login, visual login, voting, election timing, results, and support.', 'bot');
                 } finally {
                     button.disabled = false;
                     input.focus();

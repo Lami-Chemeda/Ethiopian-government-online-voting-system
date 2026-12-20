@@ -65,7 +65,7 @@
                 try { result = await response.json(); } catch { }
                 addMessage(result.answer || 'I don’t have a confirmed answer. Please use the Contact page.', 'bot');
             } catch {
-                addMessage('The AI assistant is temporarily unavailable. Please use the Contact page.', 'bot');
+                addMessage('Sorry, I don’t have a confirmed answer right now. I can help with EGOVS registration, login, visual login, voting, election timing, results, and support.', 'bot');
             } finally {
                 button.disabled = false;
                 input.focus();
